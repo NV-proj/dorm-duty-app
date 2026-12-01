@@ -1,6 +1,7 @@
 from flask import Flask, render_template, request, redirect, url_for, session, flash
 from models import db, User
 from werkzeug.security import generate_password_hash, check_password_hash
+from datetime import datetime
 import os
 
 app = Flask(__name__)
@@ -21,7 +22,17 @@ def index():
     # Защита: если нет сессии, кидаем на логин
     if 'user_id' not in session:
         return redirect(url_for('login'))
-    return f"<h1>Привет, {session['user_name']}!</h1><p>Ты в системе.</p><a href='/logout'>Выйти</a>"
+
+    # Берём актуальные данные пользователя из БД
+    user = User.query.get(session['user_id'])
+
+    # Если пользователя удалили, пока он был в сессии — чистим сессию
+    if not user:
+        session.clear()
+        return redirect(url_for('login'))
+
+    # Передаём текущий час для приветствия по времени суток
+    return render_template('index.html', user=user, hour=datetime.now().hour)
 
 
 @app.route('/login', methods=['GET', 'POST'])
