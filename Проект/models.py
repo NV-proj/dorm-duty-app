@@ -1,14 +1,20 @@
 from flask_sqlalchemy import SQLAlchemy
 
-# Создаем объект базы данных
 db = SQLAlchemy()
+
 
 class User(db.Model):
     id = db.Column(db.Integer, primary_key=True)
-    name = db.Column(db.String(100), nullable=False, unique=True) # Имя (логин)
+    name = db.Column(db.String(80), unique=True, nullable=False)
     room_number = db.Column(db.String(10), nullable=False)
-    role = db.Column(db.String(20), default='student') # 'student' или 'admin'
-    password_hash = db.Column(db.String(200), nullable=False) # Хеш пароля
+    role = db.Column(db.String(20), default='resident', nullable=False)
+    password_hash = db.Column(db.String(255), nullable=False)
 
-    def __repr__(self):
-        return f"<User {self.name}>"
+
+class Duty(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    date = db.Column(db.Date, nullable=False, unique=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=True)
+    description = db.Column(db.String(200), default='Уборка')
+    done = db.Column(db.Boolean, default=False, nullable=False)
+    user = db.relationship('User', backref='duties')

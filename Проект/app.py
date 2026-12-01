@@ -1,7 +1,7 @@
 from flask import Flask, render_template, request, redirect, url_for, session, flash
-from models import db, User
+from models import db, User, Duty
 from werkzeug.security import generate_password_hash, check_password_hash
-from datetime import datetime
+from datetime import date, timedelta
 import os
 
 app = Flask(__name__)
@@ -10,29 +10,46 @@ app = Flask(__name__)
 basedir = os.path.abspath(os.path.dirname(__file__))
 app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///' + os.path.join(basedir, 'dorm.db')
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
-app.config['SECRET_KEY'] = 'super-secret-dorm-key'  # Нужен для сессий
+app.config['SECRET_KEY'] = 'super-secret-dorm-key'
 
 db.init_app(app)
 
 
+def current_user():
+    if 'user_id' not in session:
+        return None
+    return User.query.get(session['user_id'])
+
+
+def get_calendar_days():
+    """14 дней вперёд с данными о дежурствах"""
+    today = date.today()
+    end = today + timedelta(days=14)
+
+    existing = {d.date: d for d in Duty.query.filter(
+        Duty.date >= today, Duty.date < end
+    ).all()}
+
+    days = []
+    for i in range(14):
+        d = today + timedelta(days=i)
+        days.append({
+            'date': d,
+            'duty': existing.get(d),
+            'is_today': d == today,
+        })
+    return days
+
+
 # =========================
-#   ГЛАВНАЯ
+#   ГЛАВНАЯ (календарь)
 # =========================
 @app.route('/')
 def index():
-    # Защита: если нет сессии, кидаем на логин
-    if 'user_id' not in session:
-        return redirect(url_for('login'))
-
-    # Берём актуальные данные пользователя из БД
-    user = User.query.get(session['user_id'])
-
-    # Если пользователя удалили, пока он был в сессии — чистим сессию
+    user = current_user()
     if not user:
-        session.clear()
         return redirect(url_for('login'))
-
-    return render_template('index.html', user=user, hour=datetime.now().hour)
+    return render_template('index.html', user=user, days=get_calendar_days())
 
 
 # =========================
@@ -47,7 +64,6 @@ def login():
         user = User.query.filter_by(name=name).first()
 
         if user and check_password_hash(user.password_hash, password):
-            # Создаем сессию
             session['user_id'] = user.id
             session['user_name'] = user.name
             session['role'] = user.role
@@ -65,12 +81,10 @@ def register():
         room = request.form['room_number']
         password = request.form['password']
 
-        # Проверка на существование
         if User.query.filter_by(name=name).first():
             flash('Пользователь с таким именем уже существует', 'error')
             return redirect(url_for('register'))
 
-        # Хеширование пароля и сохранение
         hashed_pw = generate_password_hash(password)
         new_user = User(name=name, room_number=room, role='resident',
                         password_hash=hashed_pw)
@@ -86,82 +100,80 @@ def register():
 
 @app.route('/logout')
 def logout():
-    session.clear()  # Очищаем сессию
+    session.clear()
     return redirect(url_for('login'))
 
 
 # =========================
-#   АДМИН-ПАНЕЛЬ
+#   КАЛЕНДАРЬ (действия)
 # =========================
-@app.route('/admin')
-def admin_panel():
-    # Защита: только для админов
-    if 'user_id' not in session:
+@app.route('/calendar/book/<iso_date>', methods=['POST'])
+def calendar_book(iso_date):
+    user = current_user()
+    if not user:
         return redirect(url_for('login'))
-    if session.get('role') != 'admin':
-        flash('Доступ только для администраторов', 'error')
+
+    try:
+        d = date.fromisoformat(iso_date)
+    except ValueError:
+        flash('Неверная дата', 'error')
         return redirect(url_for('index'))
 
-    users = User.query.order_by(User.name).all()
-
-    stats = {
-        'total': User.query.count(),
-        'admins': User.query.filter_by(role='admin').count(),
-        'residents': User.query.filter_by(role='resident').count(),
-    }
-
-    return render_template('admin.html', users=users, stats=stats,
-                           current_user_id=session['user_id'])
-
-
-@app.route('/admin/delete/<int:user_id>', methods=['POST'])
-def admin_delete_user(user_id):
-    # Защита
-    if session.get('role') != 'admin':
-        flash('Доступ только для администраторов', 'error')
+    if d < date.today():
+        flash('Нельзя записаться на прошедшую дату', 'error')
         return redirect(url_for('index'))
 
-    # Нельзя удалить самого себя
-    if user_id == session['user_id']:
-        flash('Нельзя удалить самого себя', 'error')
-        return redirect(url_for('admin_panel'))
+    duty = Duty.query.filter_by(date=d).first()
+    if duty and duty.user_id:
+        flash('Эта дата уже занята', 'error')
+        return redirect(url_for('index'))
 
-    user = User.query.get(user_id)
-    if not user:
-        flash('Пользователь не найден', 'error')
-        return redirect(url_for('admin_panel'))
+    if not duty:
+        duty = Duty(date=d)
+        db.session.add(duty)
 
-    name = user.name
-    db.session.delete(user)
+    duty.user_id = user.id
+    duty.done = False
     db.session.commit()
-    flash(f'Пользователь {name} удалён', 'success')
-    return redirect(url_for('admin_panel'))
+    flash(f'Вы записаны на {d.strftime("%d.%m.%Y")}', 'success')
+    return redirect(url_for('index'))
 
 
-@app.route('/admin/promote/<int:user_id>', methods=['POST'])
-def admin_promote_user(user_id):
-    # Защита
-    if session.get('role') != 'admin':
-        flash('Доступ только для администраторов', 'error')
+@app.route('/calendar/cancel/<int:duty_id>', methods=['POST'])
+def calendar_cancel(duty_id):
+    user = current_user()
+    if not user:
+        return redirect(url_for('login'))
+
+    duty = Duty.query.get_or_404(duty_id)
+
+    if duty.user_id != user.id:
+        flash('Нельзя отменить чужое дежурство', 'error')
         return redirect(url_for('index'))
 
-    user = User.query.get(user_id)
-    if not user:
-        flash('Пользователь не найден', 'error')
-        return redirect(url_for('admin_panel'))
-
-    # Нельзя понизить самого себя (иначе останешься без прав)
-    if user_id == session['user_id']:
-        flash('Нельзя изменить свою собственную роль', 'error')
-        return redirect(url_for('admin_panel'))
-
-    # Переключаем роль: admin <-> resident
-    user.role = 'resident' if user.role == 'admin' else 'admin'
+    duty.user_id = None
+    duty.done = False
     db.session.commit()
+    flash('Запись отменена', 'success')
+    return redirect(url_for('index'))
 
-    action = 'повышен до админа' if user.role == 'admin' else 'разжалован до жильца'
-    flash(f'{user.name} {action}', 'success')
-    return redirect(url_for('admin_panel'))
+
+@app.route('/calendar/done/<int:duty_id>', methods=['POST'])
+def calendar_done(duty_id):
+    user = current_user()
+    if not user:
+        return redirect(url_for('login'))
+
+    duty = Duty.query.get_or_404(duty_id)
+
+    if duty.user_id != user.id:
+        flash('Нет прав', 'error')
+        return redirect(url_for('index'))
+
+    duty.done = not duty.done
+    db.session.commit()
+    flash('Статус обновлён', 'success')
+    return redirect(url_for('index'))
 
 
 # =========================
