@@ -15,8 +15,9 @@ app.config['SECRET_KEY'] = 'super-secret-dorm-key'  # Нужен для сесс
 db.init_app(app)
 
 
-# --- Маршруты ---
-
+# =========================
+#   ГЛАВНАЯ
+# =========================
 @app.route('/')
 def index():
     # Защита: если нет сессии, кидаем на логин
@@ -31,10 +32,12 @@ def index():
         session.clear()
         return redirect(url_for('login'))
 
-    # Передаём текущий час для приветствия по времени суток
     return render_template('index.html', user=user, hour=datetime.now().hour)
 
 
+# =========================
+#   АВТОРИЗАЦИЯ
+# =========================
 @app.route('/login', methods=['GET', 'POST'])
 def login():
     if request.method == 'POST':
@@ -69,7 +72,8 @@ def register():
 
         # Хеширование пароля и сохранение
         hashed_pw = generate_password_hash(password)
-        new_user = User(name=name, room_number=room, password_hash=hashed_pw)
+        new_user = User(name=name, room_number=room, role='resident',
+                        password_hash=hashed_pw)
 
         db.session.add(new_user)
         db.session.commit()
@@ -86,7 +90,83 @@ def logout():
     return redirect(url_for('login'))
 
 
-# --- Инициализация БД (Запускается один раз при старте) ---
+# =========================
+#   АДМИН-ПАНЕЛЬ
+# =========================
+@app.route('/admin')
+def admin_panel():
+    # Защита: только для админов
+    if 'user_id' not in session:
+        return redirect(url_for('login'))
+    if session.get('role') != 'admin':
+        flash('Доступ только для администраторов', 'error')
+        return redirect(url_for('index'))
+
+    users = User.query.order_by(User.name).all()
+
+    stats = {
+        'total': User.query.count(),
+        'admins': User.query.filter_by(role='admin').count(),
+        'residents': User.query.filter_by(role='resident').count(),
+    }
+
+    return render_template('admin.html', users=users, stats=stats,
+                           current_user_id=session['user_id'])
+
+
+@app.route('/admin/delete/<int:user_id>', methods=['POST'])
+def admin_delete_user(user_id):
+    # Защита
+    if session.get('role') != 'admin':
+        flash('Доступ только для администраторов', 'error')
+        return redirect(url_for('index'))
+
+    # Нельзя удалить самого себя
+    if user_id == session['user_id']:
+        flash('Нельзя удалить самого себя', 'error')
+        return redirect(url_for('admin_panel'))
+
+    user = User.query.get(user_id)
+    if not user:
+        flash('Пользователь не найден', 'error')
+        return redirect(url_for('admin_panel'))
+
+    name = user.name
+    db.session.delete(user)
+    db.session.commit()
+    flash(f'Пользователь {name} удалён', 'success')
+    return redirect(url_for('admin_panel'))
+
+
+@app.route('/admin/promote/<int:user_id>', methods=['POST'])
+def admin_promote_user(user_id):
+    # Защита
+    if session.get('role') != 'admin':
+        flash('Доступ только для администраторов', 'error')
+        return redirect(url_for('index'))
+
+    user = User.query.get(user_id)
+    if not user:
+        flash('Пользователь не найден', 'error')
+        return redirect(url_for('admin_panel'))
+
+    # Нельзя понизить самого себя (иначе останешься без прав)
+    if user_id == session['user_id']:
+        flash('Нельзя изменить свою собственную роль', 'error')
+        return redirect(url_for('admin_panel'))
+
+    # Переключаем роль: admin <-> resident
+    user.role = 'resident' if user.role == 'admin' else 'admin'
+    db.session.commit()
+
+    action = 'повышен до админа' if user.role == 'admin' else 'разжалован до жильца'
+    flash(f'{user.name} {action}', 'success')
+    return redirect(url_for('admin_panel'))
+
+
+# =========================
+#   ИНИЦИАЛИЗАЦИЯ БД
+# =========================
 def init_db():
     with app.app_context():
         db.create_all()
