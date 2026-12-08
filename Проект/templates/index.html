@@ -7,208 +7,86 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
 
-        /* ====== ФОН ====== */
         body {
-            min-height: 100vh;
-            min-height: 100dvh;
-            display: flex;
-            align-items: flex-start;
-            justify-content: center;
+            min-height: 100vh; min-height: 100dvh;
+            display: flex; align-items: flex-start; justify-content: center;
             padding: 24px 20px;
             background: linear-gradient(135deg, #0f766e 0%, #14b8a6 50%, #5eead4 100%);
             background-size: 300% 300%;
             animation: gradientShift 18s ease infinite;
         }
-        @keyframes gradientShift {
-            0%, 100% { background-position: 0% 50%; }
-            50% { background-position: 100% 50%; }
-        }
+        @keyframes gradientShift { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
 
-        /* ====== КАРТОЧКА ====== */
         .card {
-            width: 100%;
-            max-width: 760px;
+            width: 100%; max-width: 760px;
             padding: 32px 32px 28px;
-            background: #ffffff;
-            border-radius: 22px;
+            background: #ffffff; border-radius: 22px;
             box-shadow: 0 20px 50px rgba(4, 47, 46, 0.3);
             animation: cardIn 0.5s cubic-bezier(0.22, 1, 0.36, 1);
         }
-        @keyframes cardIn {
-            from { opacity: 0; transform: translateY(24px) scale(0.97); }
-            to   { opacity: 1; transform: translateY(0) scale(1); }
-        }
+        @keyframes cardIn { from { opacity: 0; transform: translateY(24px) scale(0.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
 
-        /* ====== ШАПКА ====== */
         .header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 14px;
-            padding-bottom: 20px;
-            border-bottom: 1px solid #e2e8f0;
-            margin-bottom: 20px;
-            flex-wrap: wrap;
+            display: flex; align-items: center; justify-content: space-between;
+            gap: 14px; padding-bottom: 20px;
+            border-bottom: 1px solid #e2e8f0; margin-bottom: 20px; flex-wrap: wrap;
         }
         .header-info { display: flex; align-items: center; gap: 14px; min-width: 0; }
         .avatar {
-            width: 52px; height: 52px;
-            display: flex; align-items: center; justify-content: center;
-            background: linear-gradient(135deg, #0f766e, #14b8a6);
-            border-radius: 14px;
-            font-size: 24px;
-            flex-shrink: 0;
-            box-shadow: 0 6px 16px rgba(20, 184, 166, 0.4);
+            width: 52px; height: 52px; display: flex; align-items: center; justify-content: center;
+            background: linear-gradient(135deg, #0f766e, #14b8a6); border-radius: 14px;
+            font-size: 24px; flex-shrink: 0; box-shadow: 0 6px 16px rgba(20, 184, 166, 0.4);
         }
-        .header h1 {
-            font-size: 20px;
-            font-weight: 700;
-            color: #0f172a;
-            word-break: break-word;
-            line-height: 1.2;
-        }
-        .header .subtitle {
-            font-size: 13px;
-            color: #64748b;
-            margin-top: 2px;
-        }
+        .header h1 { font-size: 20px; font-weight: 700; color: #0f172a; word-break: break-word; line-height: 1.2; }
+        .header .subtitle { font-size: 13px; color: #64748b; margin-top: 2px; }
+
+        .header-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+
         .btn-logout {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            padding: 9px 14px;
-            font-size: 13px;
-            font-weight: 600;
-            border-radius: 10px;
-            text-decoration: none;
-            transition: all 0.2s ease;
-            white-space: nowrap;
-            color: #dc2626;
-            background: #fef2f2;
-            border: 2px solid #fecaca;
+            display: inline-flex; align-items: center; gap: 6px; padding: 9px 14px;
+            font-size: 13px; font-weight: 600; border-radius: 10px; text-decoration: none;
+            transition: all 0.2s ease; white-space: nowrap;
+            color: #dc2626; background: #fef2f2; border: 2px solid #fecaca;
         }
         .btn-logout:hover { background: #fee2e2; border-color: #f87171; }
 
-        /* ====== FLASH ====== */
-        .flash {
-            padding: 11px 16px;
-            border-radius: 10px;
-            font-size: 13px;
-            margin-bottom: 16px;
+        .btn-admin {
+            display: inline-flex; align-items: center; gap: 6px; padding: 9px 14px;
+            font-size: 13px; font-weight: 600; border-radius: 10px; text-decoration: none;
+            transition: all 0.2s ease; white-space: nowrap;
+            color: #0f766e; background: #ecfdf5; border: 2px solid #99f6e4;
         }
+        .btn-admin:hover { background: #ccfbf1; border-color: #5eead4; transform: translateY(-1px); }
+
+        .flash { padding: 11px 16px; border-radius: 10px; font-size: 13px; margin-bottom: 16px; }
         .flash.error   { background: #fef2f2; color: #dc2626; border-left: 4px solid #dc2626; }
         .flash.success { background: #ecfdf5; color: #047857; border-left: 4px solid #10b981; }
 
-        /* ====== ЗАГОЛОВОК СЕКЦИИ ====== */
-        .section-head {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            margin-bottom: 14px;
-        }
-        .section-title {
-            font-size: 16px;
-            font-weight: 700;
-            color: #0f172a;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-        .section-hint {
-            font-size: 11px;
-            font-weight: 600;
-            color: #94a3b8;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-        }
+        .section-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+        .section-title { font-size: 16px; font-weight: 700; color: #0f172a; display: flex; align-items: center; gap: 6px; }
+        .section-hint { font-size: 11px; font-weight: 600; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.05em; }
 
-        /* ====== КАЛЕНДАРЬ ====== */
-        .days-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(105px, 1fr));
-            gap: 10px;
-        }
+        .days-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(105px, 1fr)); gap: 10px; }
         .day {
-            padding: 10px;
-            background: #f8fafc;
-            border: 2px solid #e2e8f0;
-            border-radius: 12px;
-            font-size: 12px;
-            min-height: 130px;
-            display: flex;
-            flex-direction: column;
-            transition: all 0.2s ease;
+            padding: 10px; background: #f8fafc; border: 2px solid #e2e8f0; border-radius: 12px;
+            font-size: 12px; min-height: 130px; display: flex; flex-direction: column; transition: all 0.2s ease;
         }
         .day.today { border-color: #14b8a6; background: #ecfdf5; }
-        .day.mine  { border-color: #0f766e; background: #f0fdfa; }
-        .day.done  { border-color: #10b981; background: #ecfdf5; }
 
         .day-head {
-            display: flex;
-            justify-content: space-between;
-            align-items: baseline;
-            padding-bottom: 8px;
-            margin-bottom: 8px;
-            border-bottom: 1px dashed #cbd5e1;
+            display: flex; justify-content: space-between; align-items: baseline;
+            padding-bottom: 8px; margin-bottom: 8px; border-bottom: 1px dashed #cbd5e1;
         }
-        .day-week {
-            font-size: 10px;
-            font-weight: 700;
-            color: #64748b;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-        }
+        .day-week { font-size: 10px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.05em; }
         .day-num { font-size: 17px; font-weight: 800; color: #0f172a; }
 
         .day-body { flex: 1; display: flex; flex-direction: column; }
-        .day-free {
-            color: #94a3b8;
-            font-size: 11px;
-            font-weight: 600;
-            text-align: center;
-            padding: 8px 0;
-            margin-bottom: auto;
-        }
-        .day-user { margin-bottom: 8px; min-width: 0; }
-        .day-name {
-            font-size: 12px;
-            font-weight: 700;
-            color: #0f172a;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-        .day-room { font-size: 10px; color: #64748b; font-weight: 500; }
-        .day-done-tag {
-            display: inline-block;
-            padding: 2px 6px;
-            font-size: 9px;
-            font-weight: 800;
-            color: #047857;
-            background: #d1fae5;
-            border-radius: 4px;
-            margin-top: 3px;
-        }
 
-        .day-actions { display: flex; gap: 4px; margin-top: auto; }
-        .day-form { flex: 1; display: flex; }
         .day-btn {
-            width: 100%;
-            padding: 6px 4px;
-            font-size: 11px;
-            font-weight: 700;
-            border: none;
-            border-radius: 6px;
-            cursor: pointer;
-            transition: all 0.15s ease;
-            font-family: inherit;
+            width: 100%; padding: 6px 4px; font-size: 11px; font-weight: 700;
+            border: none; border-radius: 6px; cursor: pointer; transition: all 0.15s ease; font-family: inherit;
         }
         .day-btn.book { color: #fff; background: linear-gradient(135deg, #0f766e, #14b8a6); }
         .day-btn.book:hover { box-shadow: 0 3px 10px rgba(20, 184, 166, 0.4); }
@@ -217,18 +95,15 @@
         .day-btn.cancel { color: #dc2626; background: #fef2f2; border: 1px solid #fecaca; }
         .day-btn.cancel:hover { background: #fee2e2; }
 
-        /* ====== АДАПТИВ ====== */
         @media (max-width: 640px) {
             .card { padding: 24px 18px 22px; border-radius: 18px; }
             .header { padding-bottom: 16px; margin-bottom: 16px; }
             .header h1 { font-size: 18px; }
             .avatar { width: 44px; height: 44px; font-size: 20px; border-radius: 12px; }
-            .btn-logout { padding: 7px 11px; font-size: 12px; }
-
+            .btn-logout, .btn-admin { padding: 7px 11px; font-size: 12px; }
             .days-grid { grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: 8px; }
             .day { padding: 8px; min-height: 120px; }
             .day-num { font-size: 15px; }
-            .day-name { font-size: 11px; }
         }
         @media (max-width: 400px) {
             .days-grid { grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); }
@@ -249,7 +124,13 @@
                 <p class="subtitle">Комната {{ user.room_number }}</p>
             </div>
         </div>
-        <a href="{{ url_for('logout') }}" class="btn-logout">Выйти</a>
+
+        <div class="header-actions">
+            {% if user.role == 'admin' %}
+                <a href="{{ url_for('admin_panel') }}" class="btn-admin">👑 Админ-панель</a>
+            {% endif %}
+            <a href="{{ url_for('logout') }}" class="btn-logout">Выйти</a>
+        </div>
     </div>
 
     <!-- FLASH -->
@@ -261,57 +142,72 @@
         {% endif %}
     {% endwith %}
 
+    <!-- ПОДСКАЗКА ДЛЯ СТАРОСТЫ -->
+    {% if user.role == 'admin' %}
+    <div style="background: #f0fdfa; border: 2px solid #99f6e4; color: #0f766e; padding: 12px; border-radius: 10px; margin-bottom: 16px; font-size: 14px;">
+        💡 <b>Вы вошли как староста.</b> Чтобы записаться на дежурство, перейдите в <a href="{{ url_for('admin_panel') }}" style="color: #0f766e; font-weight: 700; text-decoration: underline;">Админ-панель</a> и назначьте себя в форме создания задачи.
+    </div>
+    {% endif %}
+
     <!-- КАЛЕНДАРЬ -->
     <div class="section-head">
         <div class="section-title">📅 Календарь дежурств</div>
         <div class="section-hint">14 дней</div>
     </div>
 
+    <!-- ДОЛГИ -->
+    {% if my_debts > 0 %}
+    <div style="background: #fef2f2; border: 2px solid #fecaca; color: #dc2626; padding: 12px; border-radius: 10px; margin-bottom: 16px; font-weight: 600; font-size: 14px;">
+        ⚠️ У вас есть задолженности по уборке: {{ my_debts }}. Пожалуйста, закройте их!
+    </div>
+    {% endif %}
+
     <div class="days-grid">
         {% for day in days %}
-            {% set duty = day.duty %}
-            {% set is_mine = duty and duty.user_id == user.id %}
-            {% set is_booked = duty and duty.user_id %}
-            <div class="day
-                {% if day.is_today %}today{% endif %}
-                {% if is_mine %}mine{% endif %}
-                {% if duty and duty.done %}done{% endif %}">
-
+            <div class="day {% if day.is_today %}today{% endif %}">
                 <div class="day-head">
                     <span class="day-week">{{ day.date.strftime('%a') }}</span>
                     <span class="day-num">{{ day.date.day }}</span>
                 </div>
 
                 <div class="day-body">
-                    {% if is_booked and duty.user %}
-                        <div class="day-user">
-                            <div class="day-name">
-                                {% if is_mine %}Вы{% else %}{{ duty.user.name }}{% endif %}
-                            </div>
-                            <div class="day-room">🚪 {{ duty.user.room_number }}</div>
-                            {% if duty.done %}
-                                <div class="day-done-tag">✓ Готово</div>
-                            {% endif %}
-                        </div>
+                    {% for zone_info in day.zones %}
+                        {% set duty = zone_info.duty %}
+                        {% set is_mine = duty and duty.user_id == user.id %}
 
-                        {% if is_mine %}
-                        <div class="day-actions">
-                            {% if not duty.done %}
-                            <form method="POST" action="{{ url_for('calendar_done', duty_id=duty.id) }}" class="day-form">
-                                <button class="day-btn done" title="Отметить выполненным">✓</button>
-                            </form>
+                        <div style="margin-bottom: 8px; padding-bottom: 8px; border-bottom: 1px dotted #e2e8f0;">
+                            <div style="font-weight: 700; font-size: 10px; color: #0f766e; text-transform: uppercase;">{{ zone_info.name }}</div>
+
+                            {% if duty and duty.user_id %}
+                                <div style="margin-top: 2px; font-size: 11px; font-weight: 600; color: #0f172a;">
+                                    {% if is_mine %}Вы{% else %}{{ duty.user.name }}{% endif %}
+                                    {% if duty.status == 'done' %}<span style="color: #047857;">✓</span>{% endif %}
+                                    {% if duty.status == 'overdue' %}<span style="color: #dc2626;">(!)</span>{% endif %}
+                                </div>
+
+                                {% if is_mine and duty.status != 'done' %}
+                                <div style="display: flex; gap: 4px; margin-top: 4px;">
+                                    <form method="POST" action="{{ url_for('calendar_done', duty_id=duty.id) }}" style="flex: 1;">
+                                        <button class="day-btn done" style="padding: 4px;">✓</button>
+                                    </form>
+                                    <form method="POST" action="{{ url_for('calendar_cancel', duty_id=duty.id) }}" style="flex: 1;">
+                                        <button class="day-btn cancel" style="padding: 4px;">×</button>
+                                    </form>
+                                </div>
+                                {% endif %}
+                            {% else %}
+                                <!-- Если зона свободна и пользователь НЕ админ -->
+                                {% if user.role != 'admin' %}
+                                <form method="POST" action="{{ url_for('calendar_book', iso_date=day.date.isoformat(), zone=zone_info.name) }}">
+                                    <button class="day-btn book" style="padding: 4px; font-size: 10px; margin-top: 4px;">Занять</button>
+                                </form>
+                                {% else %}
+                                <!-- Для админа просто прочерк -->
+                                <div style="font-size: 10px; color: #94a3b8; text-align: center; margin-top: 4px;">—</div>
+                                {% endif %}
                             {% endif %}
-                            <form method="POST" action="{{ url_for('calendar_cancel', duty_id=duty.id) }}" class="day-form">
-                                <button class="day-btn cancel" title="Отменить">×</button>
-                            </form>
                         </div>
-                        {% endif %}
-                    {% else %}
-                        <div class="day-free">Свободно</div>
-                        <form method="POST" action="{{ url_for('calendar_book', iso_date=day.date.isoformat()) }}" class="day-form" style="margin-top:auto;">
-                            <button class="day-btn book">Записаться</button>
-                        </form>
-                    {% endif %}
+                    {% endfor %}
                 </div>
             </div>
         {% endfor %}

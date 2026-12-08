@@ -22,7 +22,7 @@
 
         /* ====== КАРТОЧКА ====== */
         .card {
-            width: 100%; max-width: 720px;
+            width: 100%; max-width: 760px; /* Чуть расширил для таблицы */
             padding: 40px 36px 32px;
             background: #ffffff; border-radius: 26px;
             box-shadow: 0 24px 60px rgba(4,47,46,0.32);
@@ -51,7 +51,7 @@
             color: #0f766e; background: #ecfdf5;
             border: 2px solid #99f6e4; border-radius: 10px;
             text-decoration: none; transition: all 0.2s ease;
-            white-space: nowrap;
+            white-space: nowrap; cursor: pointer;
         }
         .back-btn:hover { background: #ccfbf1; border-color: #5eead4; transform: translateY(-1px); }
 
@@ -86,6 +86,38 @@
             color: #0f766e; background: #ecfdf5;
             border: 1px solid #99f6e4; border-radius: 999px;
         }
+
+        /* ====== НОВЫЙ БЛОК ГРАФИКА ====== */
+        .schedule-box {
+            margin-bottom: 30px; padding: 20px; background: #f8fafc;
+            border-radius: 14px; border: 1px solid #e2e8f0;
+        }
+        .schedule-box h2 {
+            font-size: 16px; font-weight: 700; color: #0f172a; margin-bottom: 15px;
+        }
+        .schedule-form {
+            display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; margin-bottom: 20px;
+        }
+        .schedule-form .input-group { flex: 1; min-width: 120px; }
+        .schedule-form label {
+            font-size: 12px; font-weight: 600; color: #64748b; margin-bottom: 4px; display: block;
+        }
+        .schedule-form input, .schedule-form select {
+            width: 100%; padding: 8px; border-radius: 8px; border: 1px solid #cbd5e1;
+        }
+        .table-container {
+            max-height: 300px; overflow-y: auto; border: 1px solid #e2e8f0;
+            border-radius: 10px; background: white;
+        }
+        .admin-table {
+            width: 100%; border-collapse: collapse; font-size: 13px; text-align: left;
+        }
+        .admin-table th {
+            padding: 8px 12px; font-weight: 600; color: #475569; background: #f1f5f9;
+            position: sticky; top: 0;
+        }
+        .admin-table td { padding: 8px 12px; border-bottom: 1px solid #f1f5f9; }
+        .admin-table tr:last-child td { border-bottom: none; }
 
         /* ====== СПИСОК ПОЛЬЗОВАТЕЛЕЙ ====== */
         .user-list { display: flex; flex-direction: column; gap: 10px; }
@@ -150,6 +182,7 @@
             .user-name { font-size: 13px; }
             .user-meta { font-size: 11px; }
             .btn-mini { width: 30px; height: 30px; font-size: 13px; }
+            .admin-table th, .admin-table td { padding: 6px 8px; font-size: 11px; }
         }
         @media (max-width: 360px) {
             .stats { grid-template-columns: 1fr; }
@@ -164,7 +197,7 @@
             <div class="admin-badge">👑</div>
             <div>
                 <h1>Админ-панель</h1>
-                <div class="sub">Управление жильцами общежития</div>
+                <div class="sub">Управление общежитием</div>
             </div>
         </div>
         <a href="{{ url_for('index') }}" class="back-btn">← На главную</a>
@@ -194,6 +227,82 @@
             <div class="stat-icon">👤</div>
             <div class="stat-num">{{ stats.residents }}</div>
             <div class="stat-label">Жильцов</div>
+        </div>
+    </div>
+
+    <!-- НОВЫЙ БЛОК: Управление графиком -->
+    <div class="schedule-box">
+        <h2>Управление графиком</h2>
+
+        <!-- Форма создания задачи -->
+        <form method="POST" action="{{ url_for('admin_create_task') }}" class="schedule-form">
+            <div class="input-group">
+                <label>Дата</label>
+                <input type="date" name="date" required>
+            </div>
+            <div class="input-group">
+                <label>Зона</label>
+                <select name="zone" required>
+                    {% for z in zones %}
+                        <option value="{{ z }}">{{ z }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="input-group">
+                <label>Назначить (опционально)</label>
+                <select name="user_id">
+                    <option value="">Свободно</option>
+                    {% for u in users %}
+                        <option value="{{ u.id }}">{{ u.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <button type="submit" class="back-btn" style="background: #0f766e; color: white; border: none; height: 38px;">
+                Создать
+            </button>
+        </form>
+
+        <!-- Таблица задач -->
+        <div class="table-container">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>Дата</th>
+                        <th>Зона</th>
+                        <th>Кто</th>
+                        <th>Статус</th>
+                        <th style="text-align: right;">Действия</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for t in tasks %}
+                    <tr>
+                        <td>{{ t.date.strftime('%d.%m.%Y') }}</td>
+                        <td>{{ t.zone }}</td>
+                        <td>{{ t.user.name if t.user else '—' }}</td>
+                        <td>
+                            {% if t.status == 'planned' %}<span style="color: #0f766e;">Запланировано</span>
+                            {% elif t.status == 'done' %}<span style="color: #10b981;">Выполнено</span>
+                            {% elif t.status == 'overdue' %}<span style="color: #dc2626; font-weight: 700;">Долг</span>{% endif %}
+                        </td>
+                        <td style="text-align: right; display: flex; gap: 6px; justify-content: flex-end;">
+                            {% if t.status == 'overdue' %}
+                            <form method="POST" action="{{ url_for('admin_forgive_debt', task_id=t.id) }}">
+                                <button type="submit" class="btn-mini promote" title="Простить долг" style="width: 24px; height: 24px; font-size: 12px;">🤝</button>
+                            </form>
+                            {% endif %}
+                            <form method="POST" action="{{ url_for('admin_delete_task', task_id=t.id) }}" onsubmit="return confirm('Удалить запись?');">
+                                <button type="submit" class="btn-mini delete" title="Удалить" style="width: 24px; height: 24px; font-size: 12px;">🗑️</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="5" style="padding: 16px; text-align: center; color: #94a3b8;">Задач пока нет</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
         </div>
     </div>
 
