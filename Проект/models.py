@@ -17,18 +17,19 @@ class Duty(db.Model):
     date = db.Column(db.Date, nullable=False)
     zone = db.Column(db.String(50), nullable=False)
     user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=True)
-    status = db.Column(db.String(20), default='planned', nullable=False)
-
-    # Новое поле для фотоотчета
+    status = db.Column(db.String(20), default='planned', nullable=False)  # planned | done | overdue
     photo_filename = db.Column(db.String(255), nullable=True)
-
     user = db.relationship('User', backref='duties')
+
+    __table_args__ = (
+        db.UniqueConstraint('date', 'zone', name='uq_duty_date_zone'),
+    )
 
 
 class Message(db.Model):
     id = db.Column(db.Integer, primary_key=True)
-    content = db.Column(db.String(500), nullable=False)
-    timestamp = db.Column(db.DateTime, default=datetime.now)
     user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
-
+    content = db.Column(db.Text, nullable=True)
+    photo_filename = db.Column(db.String(255), nullable=True)
+    timestamp = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
     user = db.relationship('User', backref='messages')

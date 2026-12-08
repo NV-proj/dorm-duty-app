@@ -3,48 +3,31 @@
 {% block title %}Главная — Общежитие{% endblock %}
 {% block page_title %}📅 График уборки{% endblock %}
 
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/index.css') }}">
+{% endblock %}
+
 {% block content %}
-<style>
-    .dashboard-layout { display: flex; gap: 20px; align-items: flex-start; }
-    .calendar-card { flex: 2; background: #fff; border-radius: 16px; padding: 20px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); }
-    .widgets-col { flex: 1; display: flex; flex-direction: column; gap: 20px; max-width: 320px; }
-    .widget { background: #fff; border-radius: 16px; padding: 20px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); }
-    .widget h3 { font-size: 15px; font-weight: 700; margin-bottom: 15px; display: flex; align-items: center; gap: 8px; }
-    .days-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(90px, 1fr)); gap: 10px; }
-    .day { padding: 10px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; font-size: 12px; min-height: 120px; }
-    .day.today { border-color: #14b8a6; background: #f0fdfa; }
-    .day-head { display: flex; justify-content: space-between; border-bottom: 1px dashed #cbd5e1; padding-bottom: 4px; margin-bottom: 6px; }
-    .day-week { font-size: 10px; font-weight: 700; color: #64748b; text-transform: uppercase; }
-    .day-num { font-size: 15px; font-weight: 800; }
-    .zone-title { font-size: 9px; font-weight: 700; color: #0f766e; text-transform: uppercase; margin-top: 6px; }
-    .btn-book { width: 100%; padding: 4px; font-size: 10px; font-weight: 700; border: none; border-radius: 4px; cursor: pointer; color: #fff; background: #0f766e; margin-top: 2px; }
-    .btn-book:hover { background: #14b8a6; }
-
-    /* Стили для кнопки с фото */
-    .day-btn { width: 100%; padding: 4px; font-size: 10px; font-weight: 700; border: none; border-radius: 4px; cursor: pointer; margin-top: 2px; text-align: center; display: block; }
-    .day-btn.done { color: #fff; background: #10b981; transition: 0.2s; }
-    .day-btn.done:hover { background: #059669; }
-    .day-btn.cancel { color: #dc2626; background: #fef2f2; border: 1px solid #fecaca; }
-    .day-btn.cancel:hover { background: #fee2e2; }
-
-    .reminder-item { padding-bottom: 10px; margin-bottom: 10px; border-bottom: 1px solid #f1f5f9; display: flex; gap: 10px; }
-    .reminder-item:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
-    .reminder-text { font-size: 13px; color: #334155; line-height: 1.4; }
-    .reminder-text b { color: #0f172a; display: block; margin-bottom: 2px; }
-    .stat-row { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 8px; }
-    .stat-label { color: #64748b; }
-    .stat-value { font-weight: 600; }
-    @media (max-width: 1000px) { .dashboard-layout { flex-direction: column; } .widgets-col { max-width: 100%; width: 100%; } }
-</style>
 
 {% if my_debts > 0 %}
-<div style="background: #fef2f2; border: 1px solid #fecaca; color: #dc2626; padding: 12px; border-radius: 8px; margin-bottom: 20px; font-size: 14px; font-weight: 600;">
-    ⚠️ У вас задолженностей: {{ my_debts }}. Пожалуйста, закройте их!
+<div class="alert-card">
+    <span class="icon">⚠️</span>
+    <div class="text">
+        <b>Задолженности: {{ my_debts }}</b>
+        Пожалуйста, закройте их как можно скорее.
+    </div>
 </div>
 {% endif %}
 
 <div class="dashboard-layout">
+
+    <!-- КАЛЕНДАРЬ -->
     <div class="calendar-card">
+        <div class="calendar-card-header">
+            <div class="calendar-title">📅 Расписание дежурств</div>
+            <span class="calendar-hint">14 дней</span>
+        </div>
+
         <div class="days-grid">
             {% for day in days %}
                 <div class="day {% if day.is_today %}today{% endif %}">
@@ -52,39 +35,58 @@
                         <span class="day-week">{{ day.date.strftime('%a') }}</span>
                         <span class="day-num">{{ day.date.day }}</span>
                     </div>
-                    <div style="flex: 1;">
+
+                    <div class="day-zones">
                         {% for zone_info in day.zones %}
                             {% set duty = zone_info.duty %}
                             {% set is_mine = duty and duty.user_id == user.id %}
-                            <div style="margin-bottom: 4px;">
+                            <div class="zone">
                                 <div class="zone-title">{{ zone_info.name }}</div>
+
                                 {% if duty and duty.user_id %}
-                                    <div style="font-size: 10px; font-weight: 600; color: {% if is_mine %}#0f766e{% else %}#64748b{% endif %};">
+                                    <div class="zone-user {% if is_mine %}mine{% endif %} {% if duty.status == 'done' %}done{% endif %}">
                                         {% if is_mine %}Вы{% else %}{{ duty.user.name }}{% endif %}
+                                        {% if duty.status == 'done' %} ✓{% endif %}
                                     </div>
 
-                                    <!-- Кнопки управления для СВОЕГО дежурства -->
+                                    {# === Ссылка на фото своего выполненного дежурства === #}
+                                    {% if is_mine and duty.photo_filename %}
+                                    <a href="{{ url_for('static', filename='uploads/' + duty.photo_filename) }}"
+                                       target="_blank" rel="noopener"
+                                       class="zone-photo-link" title="Открыть фото">
+                                        📷 Посмотреть фото
+                                    </a>
+                                    {% endif %}
+
                                     {% if is_mine and duty.status != 'done' %}
-                                    <div style="display: flex; gap: 4px; margin-top: 4px;">
-                                        <!-- Форма для загрузки фото -->
-                                        <form method="POST" action="{{ url_for('calendar_done', duty_id=duty.id) }}" enctype="multipart/form-data" style="flex: 1; margin: 0;">
-                                            <label class="day-btn done" style="margin: 0;">
+                                    <div class="zone-actions">
+                                        <form method="POST"
+                                              action="{{ url_for('calendar_done', duty_id=duty.id) }}"
+                                              enctype="multipart/form-data" style="flex:1; margin:0;">
+                                            <label class="zone-btn photo" style="display:block; margin:0; cursor:pointer;">
                                                 📷 Фото
-                                                <input type="file" name="photo" accept="image/*" required style="display: none;" onchange="this.form.submit()">
+                                                <input type="file" name="photo" accept="image/*" required
+                                                       style="display:none;" onchange="this.form.submit()">
                                             </label>
                                         </form>
-                                        <!-- Кнопка отмены -->
-                                        <form method="POST" action="{{ url_for('calendar_cancel', duty_id=duty.id) }}" style="flex: 1; margin: 0;">
-                                            <button class="day-btn cancel" style="width: 100%;">×</button>
+                                        <form method="POST"
+                                              action="{{ url_for('calendar_cancel', duty_id=duty.id) }}"
+                                              style="flex:0 0 32px; margin:0;">
+                                            <button class="zone-btn cancel" style="width:100%;" title="Отменить">×</button>
                                         </form>
                                     </div>
                                     {% endif %}
 
                                 {% else %}
                                     {% if user.role != 'admin' %}
-                                    <form method="POST" action="{{ url_for('calendar_book', iso_date=day.date.isoformat(), zone=zone_info.name) }}">
-                                        <button class="btn-book">Занять</button>
+                                    <div class="zone-free">Свободно</div>
+                                    <form method="POST"
+                                          action="{{ url_for('calendar_book', iso_date=day.date.isoformat()) }}">
+                                        <input type="hidden" name="zone" value="{{ zone_info.name }}">
+                                        <button class="zone-btn book">Занять</button>
                                     </form>
+                                    {% else %}
+                                    <div class="zone-free" style="margin-bottom:0;">Свободно</div>
                                     {% endif %}
                                 {% endif %}
                             </div>
@@ -95,36 +97,51 @@
         </div>
     </div>
 
+    <!-- ВИДЖЕТЫ -->
     <div class="widgets-col">
+
         <div class="widget">
-            <h3>🔔 Напоминания</h3>
+            <div class="widget-head">
+                <div class="widget-icon reminder">🔔</div>
+                <h3>Напоминания</h3>
+            </div>
             {% if upcoming_duties %}
                 {% for duty in upcoming_duties %}
                 <div class="reminder-item">
-                    <div style="font-size: 16px;">🧹</div>
-                    <div class="reminder-text"><b>{{ duty.date.strftime('%d %B') }} — {{ duty.zone }}</b> Не забудьте убраться.</div>
+                    <span class="reminder-icon">🧹</span>
+                    <div class="reminder-text">
+                        <b>{{ duty.date.strftime('%d %B') }}</b>
+                        {{ duty.zone }} — не забудьте убраться
+                    </div>
                 </div>
                 {% endfor %}
             {% else %}
-                <div style="font-size: 13px; color: #94a3b8;">Нет ближайших дежурств.</div>
+                <div class="empty-text">Нет ближайших дежурств 👍</div>
             {% endif %}
         </div>
 
         <div class="widget">
-            <h3>📊 Текущая неделя</h3>
+            <div class="widget-head">
+                <div class="widget-icon stats">📊</div>
+                <h3>Текущая неделя</h3>
+            </div>
             {% if this_week_duties %}
                 {% for duty in this_week_duties %}
                 <div class="stat-row">
-                    <span class="stat-label">{{ duty.date.strftime('%d.%m') }} ({{ duty.zone }})</span>
-                    <span class="stat-value" style="color: {% if duty.status == 'done' %}#10b981{% else %}#0f766e{% endif %};">
-                        {% if duty.status == 'done' %}✓ Выполнено{% else %}Ожидает{% endif %}
+                    <span class="stat-label">{{ duty.date.strftime('%d.%m') }} · {{ duty.zone }}</span>
+                    <span class="stat-value {% if duty.status == 'done' %}done{% elif duty.status == 'overdue' %}overdue{% else %}pending{% endif %}">
+                        {% if duty.status == 'done' %}✓ Выполнено
+                        {% elif duty.status == 'overdue' %}Долг
+                        {% else %}Ожидает{% endif %}
                     </span>
                 </div>
                 {% endfor %}
             {% else %}
-                <div style="font-size: 13px; color: #94a3b8;">На этой неделе вы не дежурите.</div>
+                <div class="empty-text">На этой неделе вы не дежурите</div>
             {% endif %}
         </div>
+
     </div>
+
 </div>
 {% endblock %}

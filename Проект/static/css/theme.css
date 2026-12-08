@@ -1,0 +1,113 @@
+/* ====== CSS-ПЕРЕМЕННЫЕ: СВЕТЛАЯ ТЕМА ====== */
+:root {
+    --bg-gradient: linear-gradient(135deg, #0f766e 0%, #14b8a6 45%, #5eead4 100%);
+    --bg-size: 300% 300%;
+
+    --surface: #ffffff;
+    --surface-2: #f8fafc;
+    --surface-3: #f1f5f9;
+    --border: #e2e8f0;
+    --border-soft: rgba(226, 232, 240, 0.6);
+
+    --text: #0f172a;
+    --text-soft: #334155;
+    --text-muted: #64748b;
+    --text-dim: #94a3b8;
+
+    --accent: #0f766e;
+    --accent-2: #14b8a6;
+    --accent-3: #5eead4;
+    --accent-soft: #ecfdf5;
+
+    --sidebar-bg: rgba(15, 23, 42, 0.94);
+    --sidebar-text: #94a3b8;
+    --sidebar-hover: rgba(255, 255, 255, 0.06);
+
+    --header-bg: rgba(255, 255, 255, 0.92);
+
+    --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.04);
+    --shadow: 0 6px 20px rgba(0, 0, 0, 0.07);
+    --shadow-lg: 0 8px 28px rgba(0, 0, 0, 0.08);
+
+    --widget-reminder-bg: linear-gradient(135deg, #fef3c7, #fde68a);
+    --widget-stats-bg: linear-gradient(135deg, #dbeafe, #bfdbfe);
+    --widget-alert-bg: linear-gradient(135deg, #fecaca, #fca5a5);
+
+    --reminder-item-bg: #fffbeb;
+    --reminder-item-border: #f59e0b;
+    --reminder-item-done-bg: #ecfdf5;
+    --reminder-item-done-border: #10b981;
+
+    --alert-bg: linear-gradient(135deg, #fef2f2, #fee2e2);
+    --alert-border: #fecaca;
+    --alert-text: #991b1b;
+}
+
+/* ====== ТЁМНАЯ ТЕМА ====== */
+[data-theme="dark"] {
+    --bg-gradient: linear-gradient(135deg, #020617 0%, #0f172a 30%, #134e4a 70%, #0f766e 100%);
+
+    --surface: #1e293b;
+    --surface-2: #0f172a;
+    --surface-3: #334155;
+    --border: #334155;
+    --border-soft: rgba(51, 65, 85, 0.6);
+
+    --text: #f1f5f9;
+    --text-soft: #cbd5e1;
+    --text-muted: #94a3b8;
+    --text-dim: #64748b;
+
+    --accent: #14b8a6;
+    --accent-2: #5eead4;
+    --accent-3: #99f6e4;
+    --accent-soft: #042f2e;
+
+    --sidebar-bg: rgba(2, 6, 23, 0.96);
+    --sidebar-text: #94a3b8;
+    --sidebar-hover: rgba(20, 184, 166, 0.12);
+
+    --header-bg: rgba(15, 23, 42, 0.88);
+
+    --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.3);
+    --shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+    --shadow-lg: 0 8px 28px rgba(0, 0, 0, 0.4);
+
+    --widget-reminder-bg: linear-gradient(135deg, #78350f, #92400e);
+    --widget-stats-bg: linear-gradient(135deg, #1e3a8a, #1e40af);
+    --widget-alert-bg: linear-gradient(135deg, #7f1d1d, #991b1b);
+
+    --reminder-item-bg: rgba(120, 53, 15, 0.25);
+    --reminder-item-border: #f59e0b;
+    --reminder-item-done-bg: rgba(6, 78, 59, 0.4);
+    --reminder-item-done-border: #10b981;
+
+    --alert-bg: linear-gradient(135deg, rgba(127, 29, 29, 0.4), rgba(153, 27, 27, 0.5));
+    --alert-border: #991b1b;
+    --alert-text: #fca5a5;
+}
+
+/* ====== БАЗА ====== */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+body {
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    background: var(--bg-gradient);
+    background-size: var(--bg-size);
+    background-attachment: fixed;
+    animation: gradientShift 20s ease infinite;
+    color: var(--text);
+    transition: background 0.5s ease, color 0.3s ease;
+}
+
+@keyframes gradientShift {
+    0%, 100% { background-position: 0% 50%; }
+    50%      { background-position: 100% 50%; }
+}

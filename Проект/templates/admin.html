@@ -3,32 +3,11 @@
 {% block title %}Админ-панель — Общежитие{% endblock %}
 {% block page_title %}👑 Админ-панель{% endblock %}
 
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+{% endblock %}
+
 {% block content %}
-<style>
-    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; margin-bottom: 25px; }
-    .stat-card { background: #fff; padding: 20px; border-radius: 12px; text-align: center; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); }
-    .stat-card .num { font-size: 28px; font-weight: 800; color: #0f766e; }
-    .stat-card .label { font-size: 12px; color: #64748b; text-transform: uppercase; font-weight: 600; }
-    
-    .admin-block { background: #fff; border-radius: 16px; padding: 20px; margin-bottom: 20px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); }
-    .admin-block h3 { margin-bottom: 15px; font-size: 16px; }
-    
-    .form-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; margin-bottom: 20px; }
-    .form-group { flex: 1; min-width: 120px; }
-    .form-group label { display: block; font-size: 12px; color: #64748b; margin-bottom: 5px; }
-    .form-group input, .form-group select { width: 100%; padding: 8px; border: 1px solid #cbd5e1; border-radius: 8px; }
-    .btn-submit { padding: 8px 16px; background: #0f766e; color: #fff; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; height: 36px; }
-    
-    .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th { text-align: left; padding: 10px; background: #f8fafc; color: #475569; border-bottom: 1px solid #e2e8f0; }
-    td { padding: 10px; border-bottom: 1px solid #f1f5f9; }
-    .btn-icon { padding: 4px 8px; border: none; border-radius: 6px; cursor: pointer; font-size: 14px; margin-right: 4px; }
-    .btn-green { background: #fef3c7; color: #92400e; }
-    .btn-red { background: #fef2f2; color: #dc2626; }
-    .photo-link { color: #0f766e; text-decoration: none; font-weight: 600; font-size: 12px; }
-    .photo-link:hover { text-decoration: underline; }
-</style>
 
 <div class="stats-grid">
     <div class="stat-card"><div class="num">{{ stats.total }}</div><div class="label">Всего</div></div>
@@ -62,16 +41,14 @@
                     <td>{{ t.zone }}</td>
                     <td>{{ t.user.name if t.user else '—' }}</td>
                     <td>
-                        {% if t.status == 'planned' %}<span style="color: #0f766e;">Запланировано</span>
-                        {% elif t.status == 'done' %}<span style="color: #10b981;">Выполнено</span>
-                        {% else %}<span style="color: #dc2626; font-weight: 700;">Долг</span>{% endif %}
+                        {% if t.status == 'planned' %}<span class="status-planned">Запланировано</span>
+                        {% elif t.status == 'done' %}<span class="status-done">Выполнено</span>
+                        {% else %}<span class="status-overdue">Долг</span>{% endif %}
                     </td>
                     <td>
                         {% if t.photo_filename %}
                             <a href="{{ url_for('static', filename='uploads/' + t.photo_filename) }}" target="_blank" class="photo-link">📷 Открыть</a>
-                        {% else %}
-                            —
-                        {% endif %}
+                        {% else %}—{% endif %}
                     </td>
                     <td>
                         {% if t.status == 'overdue' %}
@@ -81,7 +58,7 @@
                     </td>
                 </tr>
                 {% else %}
-                <tr><td colspan="6" style="text-align: center; color: #94a3b8;">Задач пока нет</td></tr>
+                <tr><td colspan="6" class="empty-cell">Задач пока нет</td></tr>
                 {% endfor %}
             </tbody>
         </table>
