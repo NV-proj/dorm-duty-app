@@ -1,4 +1,5 @@
 from flask_sqlalchemy import SQLAlchemy
+from datetime import datetime
 
 db = SQLAlchemy()
 
@@ -13,11 +14,21 @@ class User(db.Model):
 
 class Duty(db.Model):
     id = db.Column(db.Integer, primary_key=True)
-    date = db.Column(db.Date, nullable=False)  # Убрали unique=True
-    zone = db.Column(db.String(50), nullable=False)  # Новая зона (Кухня, Коридор)
+    date = db.Column(db.Date, nullable=False)
+    zone = db.Column(db.String(50), nullable=False)
     user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=True)
-
-    # Статусы: 'planned' (запланировано), 'done' (выполнено), 'overdue' (долг)
     status = db.Column(db.String(20), default='planned', nullable=False)
 
+    # Новое поле для фотоотчета
+    photo_filename = db.Column(db.String(255), nullable=True)
+
     user = db.relationship('User', backref='duties')
+
+
+class Message(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    content = db.Column(db.String(500), nullable=False)
+    timestamp = db.Column(db.DateTime, default=datetime.now)
+    user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
+
+    user = db.relationship('User', backref='messages')
