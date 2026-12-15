@@ -11,19 +11,11 @@
 <div class="chat-container">
     <div class="chat-messages" id="chat-box">
         {% for msg in messages %}
-            <div class="message {{ 'mine' if msg.user_id == user.id else 'other' }} {% if msg.photo_filename %}has-photo{% endif %}">
+            <div class="message {{ 'mine' if msg.user_id == user.id else 'other' }}{% if msg.photo_filename %} has-photo{% endif %}">
                 {% if msg.user_id != user.id %}
                     <div class="msg-author">{{ msg.user.name }}</div>
                 {% endif %}
-                <div class="msg-bubble">
-                    {% if msg.content %}<div class="msg-text">{{ msg.content }}</div>{% endif %}
-                    {% if msg.photo_filename %}
-                        <img src="{{ url_for('static', filename='uploads/' + msg.photo_filename) }}"
-                             class="msg-photo"
-                             alt="Фото"
-                             onclick="window.open(this.src, '_blank')">
-                    {% endif %}
-                </div>
+                <div class="msg-bubble">{% if msg.content %}<div class="msg-text">{{ msg.content }}</div>{% endif %}{% if msg.photo_filename %}<img src="{{ url_for('static', filename='uploads/' + msg.photo_filename) }}" class="msg-photo" alt="Фото" onclick="window.open(this.src, '_blank')">{% endif %}</div>
                 <div class="msg-time">{{ msg.timestamp.strftime('%H:%M') }}</div>
             </div>
         {% else %}
@@ -35,13 +27,9 @@
     </div>
 
     <form method="POST" action="{{ url_for('chat_send') }}" class="chat-input" enctype="multipart/form-data">
-        <label for="photoInput" class="photo-btn" title="Прикрепить фото">
-            📷
-        </label>
-        <input type="file" id="photoInput" name="photo" accept="image/*" style="display:none"
-               onchange="onPhotoSelect(this)">
-        <input type="text" name="content" id="msgInput" placeholder="Написать сообщение..."
-               autocomplete="off" maxlength="1000">
+        <label for="photoInput" class="photo-btn" title="Прикрепить фото">📷</label>
+        <input type="file" id="photoInput" name="photo" accept="image/*" style="display:none" onchange="onPhotoSelect(this)">
+        <input type="text" name="content" id="msgInput" placeholder="Написать сообщение..." autocomplete="off" maxlength="1000">
         <button type="submit">Отправить</button>
     </form>
 </div>
@@ -53,9 +41,8 @@
     function onPhotoSelect(input) {
         const label = document.querySelector('.photo-btn');
         if (input.files && input.files.length > 0) {
-            const name = input.files[0].name;
             label.textContent = '✓';
-            label.title = name;
+            label.title = input.files[0].name;
             label.classList.add('has-file');
         } else {
             label.textContent = '📷';
