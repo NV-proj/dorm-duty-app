@@ -1,8 +1,8 @@
-from flask_sqlalchemy import SQLAlchemy
+from config import db
 from datetime import datetime
 
-db = SQLAlchemy()
-
+# Категории (Зоны) уборки
+ZONES = ['Кухня', 'Коридор', 'Ванная', 'Туалет', 'Комната отдыха']
 
 class User(db.Model):
     id = db.Column(db.Integer, primary_key=True)
@@ -11,25 +11,21 @@ class User(db.Model):
     role = db.Column(db.String(20), default='resident', nullable=False)
     password_hash = db.Column(db.String(255), nullable=False)
 
-
 class Duty(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     date = db.Column(db.Date, nullable=False)
     zone = db.Column(db.String(50), nullable=False)
     user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=True)
-    status = db.Column(db.String(20), default='planned', nullable=False)  # planned | done | overdue
+    status = db.Column(db.String(20), default='planned', nullable=False)
     photo_filename = db.Column(db.String(255), nullable=True)
+
     user = db.relationship('User', backref='duties')
-
-    __table_args__ = (
-        db.UniqueConstraint('date', 'zone', name='uq_duty_date_zone'),
-    )
-
 
 class Message(db.Model):
     id = db.Column(db.Integer, primary_key=True)
-    user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
-    content = db.Column(db.Text, nullable=True)
+    content = db.Column(db.String(1000), nullable=True)
     photo_filename = db.Column(db.String(255), nullable=True)
-    timestamp = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
+    timestamp = db.Column(db.DateTime, default=datetime.now)
+    user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
+
     user = db.relationship('User', backref='messages')

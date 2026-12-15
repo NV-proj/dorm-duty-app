@@ -40,14 +40,22 @@
             <label for="name">Имя пользователя</label>
             <div class="input-wrap">
                 <span class="icon">👤</span>
-                <input type="text" id="name" name="name" placeholder="Имя (латиницей)" required autofocus>
+                <!-- pattern: только латиница и цифры, 3-20 символов -->
+                <input type="text" id="name" name="name" placeholder="Имя (латиницей)"
+                       pattern="[A-Za-z0-9]{3,20}"
+                       title="Только латинские буквы и цифры, от 3 до 20 символов"
+                       required autofocus>
             </div>
         </div>
         <div class="form-group">
             <label for="room_number">Номер комнаты</label>
             <div class="input-wrap">
                 <span class="icon">🚪</span>
-                <input type="text" id="room_number" name="room_number" placeholder="Например, 301" required>
+                <!-- pattern: только цифры, 1-4 символа -->
+                <input type="text" id="room_number" name="room_number" placeholder="Например, 301"
+                       pattern="[0-9]{1,4}"
+                       title="Только цифры (до 4 знаков)"
+                       required>
             </div>
         </div>
         <div class="form-group">
